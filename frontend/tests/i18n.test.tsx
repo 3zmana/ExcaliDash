@@ -14,8 +14,14 @@ describe("i18n", () => {
   });
 
   it("falls back to English for keys a locale has not translated yet", () => {
-    expect(zhCN["common.loading"]).toBeUndefined();
-    expect(translate("zh-CN", "common.loading")).toBe(en["common.loading"]);
+    const translation = zhCN["common.loading"];
+    try {
+      delete zhCN["common.loading"];
+      expect(translate("zh-CN", "common.loading")).toBe(en["common.loading"]);
+    } finally {
+      if (translation === undefined) delete zhCN["common.loading"];
+      else zhCN["common.loading"] = translation;
+    }
   });
 
   it("interpolates placeholders and leaves unknown ones untouched", () => {
